@@ -1,6 +1,6 @@
 # Engramme take-home: memory service + statistics
 
-**Video:** _TODO: unlisted link_
+**Video:** _TODO: add the unlisted link here (covers both parts)._
 
 - Part 1, the memory service: [`service/`](service/), described below.
 - Part 2, statistics: [`STATISTICS.md`](STATISTICS.md), with code in [`statistics.py`](statistics.py).
@@ -8,19 +8,27 @@
 
 ## Running it
 
+From the repo root:
+
 ```bash
 docker compose up -d --build
 cd "engramme-eng-take-home 3/starter-kit"
 ./harness run --scenario all --config ../../takehome.json --compose-dir ../..
 ```
 
-<!-- TODO(step 4): confirm these commands against the final docker-compose.yml -->
+[`docker-compose.yml`](docker-compose.yml) has two services:
 
-The compose project has three containers:
+| Service | What it is | Survives the crash scenario? |
+| --- | --- | --- |
+| `memkit` | The sidecar, on port 7070, built from the starter kit | Yes. It is labelled `takehome.persistent=true`. |
+| `app` | This service, on port 8080, built from [`Dockerfile`](Dockerfile) | No. The harness SIGKILLs and restarts it. |
 
-- `memkit`, the sidecar. It is labelled `takehome.persistent=true`.
-- `app`, this service on port 8080, with its SQLite database on a named volume.
-- The app container is the one the crash scenario kills.
+The SQLite database is at `/data/memkit.db` on the named volume `app-data`:
+
+- **Data survives crashes:** the volume outlives the container, so data survives every kill even though the app itself isn't labelled persistent.
+- **Fresh start:** `docker compose down -v` wipes the database.
+
+The image copies the starter kit's `memkit` package, `service/` and [`takehome.json`](takehome.json), and needs nothing from PyPI.
 
 ### Without Docker
 
@@ -46,7 +54,7 @@ The service uses only the Python 3.10+ standard library, plus the starter kit's 
 
 ## Results
 
-All 8 public scenarios pass. Measured locally without Docker on a laptop:
+All 8 public scenarios pass. These numbers were measured on a laptop running the service outside Docker, with the crash scenario using `--kill-cmd`/`--start-cmd`:
 
 | Scenario | Result |
 | --- | --- |
