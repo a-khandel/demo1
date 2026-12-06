@@ -1,0 +1,26 @@
+# The crash scenario SIGKILLs every container without takehome.persistent=true, then runs `docker compose up -d`.
+# The database is SQLite on the app-data volume: the volume outlives the app container, so the app itself
+# is not labelled persistent and gets killed like any other application process.
+services:
+  memkit:
+    build: "./engramme-eng-take-home 3/starter-kit"
+    ports:
+      - "7070:7070"
+    labels:
+      takehome.persistent: "true"
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      MEMKIT_URL: http://memkit:7070
+      DB_PATH: /data/memkit.db
+      MEMKIT_SLOTS: "20"
+    volumes:
+      - app-data:/data
+    depends_on:
+      - memkit
+
+volumes:
+  app-data:
