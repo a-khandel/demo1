@@ -8,13 +8,14 @@
 
 ## Running it
 
-From the repo root:
+From the repo root (the harness needs `docker` on the `PATH` for the crash scenario):
 
 ```bash
 docker compose up -d --build
-cd "engramme-eng-take-home 3/starter-kit"
-./harness run --scenario all --config ../../takehome.json --compose-dir ../..
+"./engramme-eng-take-home 3/starter-kit/harness" run --scenario all
 ```
+
+The harness finds `takehome.json` and `docker-compose.yml` in the current directory.
 
 [`docker-compose.yml`](docker-compose.yml) has two services:
 
@@ -54,7 +55,12 @@ The service uses only the Python 3.10+ standard library, plus the starter kit's 
 
 ## Results
 
-All 8 public scenarios pass. These numbers were measured on a laptop running the service outside Docker, with the crash scenario using `--kill-cmd`/`--start-cmd`:
+All 8 public scenarios pass both ways:
+
+- **Under `docker compose`:** the crash scenario used real `docker kill` SIGKILLs, 4 of them.
+- **Outside Docker:** the crash scenario used `--kill-cmd`/`--start-cmd`.
+
+The numbers below are from the run outside Docker, on a laptop:
 
 | Scenario | Result |
 | --- | --- |
